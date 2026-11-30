@@ -1,10 +1,10 @@
 # Mabawa platform roadmap
 
 - [ ] Complete the final polish and security audit from the uploaded briefs; fix confirmed issues and report unverified or externally blocked items
-- [ ] Confirm the public phone number and whether new sign-in work needs profile data before changing contact records or auth architecture
-- [ ] Apply the uploaded master modernization brief across the existing site without replacing working platform features
-- [ ] Resolve the official telephone number from the user's confirmation before changing contact records
+- [x] Confirm the public phone number as +254 724 301 244 and confirm that signed-in users need profile data
+- [ ] Apply the uploaded modernization and security briefs across the existing site without replacing working platform features
 - [ ] Audit and complete only the confirmed page, design, workflow, accessibility, SEO and validation gaps
+- [ ] Verify and improve secure account profile support without duplicating existing membership records
 
 - [x] Enable checks against known leaked passwords
 - [x] Route public applicant-document uploads through a server-validated uploader and remove direct public storage writes
