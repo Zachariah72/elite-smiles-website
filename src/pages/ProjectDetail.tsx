@@ -34,7 +34,7 @@ const ProjectDetail = () => {
       </Section>
       <Section title="Work with Mabawa" tone>
         <p className="max-w-2xl leading-relaxed text-muted-foreground">Contact Mabawa to discuss a partnership or support pathway. Project support is recorded as an expression of interest; it is not a payment.</p>
-        <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/partnerships#partner-form">Discuss a Partnership</Link></Button><Button asChild variant="outline"><Link to="/donate?project={encodeURIComponent(slug ?? "")}">Support this project</Link></Button></div>
+        <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/partnerships#partner-form">Discuss a Partnership</Link></Button><Button asChild variant="outline"><Link to={`/donate?project=${encodeURIComponent(slug ?? "")}`}>Support this project</Link></Button></div>
       </Section>
     </Layout>
   );
