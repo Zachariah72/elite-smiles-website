@@ -1,5 +1,7 @@
 # Mabawa platform roadmap
 
+- [ ] Complete the final polish and security audit from the uploaded briefs; fix confirmed issues and report unverified or externally blocked items
+- [ ] Confirm the public phone number and whether new sign-in work needs profile data before changing contact records or auth architecture
 - [ ] Apply the uploaded master modernization brief across the existing site without replacing working platform features
 - [ ] Resolve the official telephone number from the user's confirmation before changing contact records
 - [ ] Audit and complete only the confirmed page, design, workflow, accessibility, SEO and validation gaps
