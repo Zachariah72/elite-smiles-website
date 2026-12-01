@@ -12,11 +12,16 @@ import Verify from "./pages/Verify";
 import AdminDashboard from "./pages/AdminDashboard";
 import Governance from "./pages/Governance";
 import Programs from "./pages/Programs";
+import ProgramDetail from "./pages/ProgramDetail";
 import Projects from "./pages/Projects";
+import ProjectDetail from "./pages/ProjectDetail";
 import About from "./pages/About";
 import Impact from "./pages/Impact";
 import GetInvolved from "./pages/GetInvolved";
 import Partnerships from "./pages/Partnerships";
+import Events from "./pages/Events";
+import EventDetail from "./pages/EventDetail";
+import Gallery from "./pages/Gallery";
 import News from "./pages/News";
 import Story from "./pages/Story";
 import Opportunity from "./pages/Opportunity";
@@ -43,7 +48,12 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/governance" element={<Governance />} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/:slug" element={<ProgramDetail />} />
             <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:slug" element={<ProjectDetail />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/events/:slug" element={<EventDetail />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/about" element={<About />} />
             <Route path="/impact" element={<Impact />} />
             <Route path="/get-involved" element={<GetInvolved />} />

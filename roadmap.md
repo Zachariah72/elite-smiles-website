@@ -5,6 +5,8 @@
 - [ ] Apply the uploaded modernization and security briefs across the existing site without replacing working platform features
 - [ ] Audit and complete only the confirmed page, design, workflow, accessibility, SEO and validation gaps
 - [ ] Verify and improve secure account profile support without duplicating existing membership records
+- [ ] Resolve the deep-scan membership approval question before changing public verification behavior
+- [ ] Fix the confirmed form-enumeration, member-data lookup, role-probing, self-issued membership and private-link findings
 
 - [x] Enable checks against known leaked passwords
 - [x] Route public applicant-document uploads through a server-validated uploader and remove direct public storage writes
