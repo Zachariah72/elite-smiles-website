@@ -22,9 +22,10 @@ export type Database = {
           full_name: string
           id: string
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           status: string
         }
+        ComputedFields: never
         Insert: {
           content_id?: string | null
           created_at?: string
@@ -32,7 +33,7 @@ export type Database = {
           full_name: string
           id?: string
           kind: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status?: string
         }
         Update: {
@@ -42,7 +43,7 @@ export type Database = {
           full_name?: string
           id?: string
           kind?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status?: string
         }
         Relationships: [
@@ -57,6 +58,7 @@ export type Database = {
       }
       members: {
         Row: {
+          approval_status: string
           created_at: string
           date_joined: string
           email: string
@@ -70,7 +72,9 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
+          approval_status?: string
           created_at?: string
           date_joined?: string
           email: string
@@ -85,6 +89,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          approval_status?: string
           created_at?: string
           date_joined?: string
           email?: string
@@ -106,10 +111,10 @@ export type Database = {
           category: string
           created_at: string
           deadline: string | null
-          details: Json
+          details: NonNullable<Json>
           excerpt: string
           featured: boolean
-          gallery: Json
+          gallery: NonNullable<Json>
           id: string
           image_url: string | null
           kind: string
@@ -119,15 +124,16 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           category?: string
           created_at?: string
           deadline?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           excerpt?: string
           featured?: boolean
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_url?: string | null
           kind: string
@@ -142,10 +148,10 @@ export type Database = {
           category?: string
           created_at?: string
           deadline?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           excerpt?: string
           featured?: boolean
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_url?: string | null
           kind?: string
@@ -159,15 +165,16 @@ export type Database = {
       }
       platform_subscribers: {
         Row: {
-          categories: Json
+          categories: NonNullable<Json>
           created_at: string
           email: string
           full_name: string
           id: string
           unsubscribe_token: string
         }
+        ComputedFields: never
         Insert: {
-          categories?: Json
+          categories?: NonNullable<Json>
           created_at?: string
           email: string
           full_name?: string
@@ -175,12 +182,37 @@ export type Database = {
           unsubscribe_token?: string
         }
         Update: {
-          categories?: Json
+          categories?: NonNullable<Json>
           created_at?: string
           email?: string
           full_name?: string
           id?: string
           unsubscribe_token?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -190,6 +222,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -207,7 +240,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      generate_member_number: { Args: never; Returns: string }
+      generate_member_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
