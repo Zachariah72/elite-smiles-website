@@ -18,12 +18,17 @@ const Register = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
-    full_name: "",
+    full_name: typeof user?.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name
+      : typeof user?.user_metadata?.full_name === "string"
+        ? user.user_metadata.full_name
+        : typeof user?.user_metadata?.name === "string"
+          ? user.user_metadata.name
+          : "",
     id_number: "",
     phone: "",
     email: user?.email || "",
     membership_type: "18+" as "18+" | "junior",
-    date_joined: new Date().toISOString().split("T")[0],
   });
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>("");
@@ -34,6 +39,10 @@ const Register = () => {
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         toast({ title: "File too large", description: "Photo must be under 5MB", variant: "destructive" });
+        return;
+      }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        toast({ title: "Unsupported photo", description: "Choose a JPEG, PNG, or WebP image.", variant: "destructive" });
         return;
       }
       setPhoto(file);
@@ -53,11 +62,12 @@ const Register = () => {
 
     try {
       // Check if user already has a membership
-      const { data: existing } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from("members")
         .select("id")
         .eq("user_id", user.id)
         .maybeSingle();
+      if (existingError) throw existingError;
 
       if (existing) {
         toast({ title: "Already registered", description: "You already have a membership.", variant: "destructive" });
@@ -66,45 +76,35 @@ const Register = () => {
         return;
       }
 
-      // Generate member number
-      const { data: memberNo, error: rpcError } = await supabase.rpc("generate_member_number");
-      if (rpcError) throw rpcError;
-
       // Upload photo
-      let photoUrl = "";
+      let photoPath: string | null = null;
       if (photo) {
-        const ext = photo.name.split(".").pop();
-        const path = `${user.id}/passport.${ext}`;
+        const extension = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+        const path = `${user.id}/passport.${extension}`;
         const { error: uploadError } = await supabase.storage
           .from("member-photos")
           .upload(path, photo, { upsert: true });
         if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabase.storage
-          .from("member-photos")
-          .getPublicUrl(path);
-        photoUrl = urlData.publicUrl;
+        photoPath = path;
       }
 
       // Insert member
-      const { error: insertError } = await supabase.from("members").insert({
+      const { data: member, error: insertError } = await supabase.from("members").insert({
         user_id: user.id,
         full_name: form.full_name,
-        member_no: memberNo,
         id_number: form.id_number,
         phone: form.phone,
         email: form.email,
         membership_type: form.membership_type,
-        photo_url: photoUrl,
-        date_joined: form.date_joined,
-      });
+        photo_url: photoPath,
+      }).select("member_no, approval_status").single();
 
       if (insertError) throw insertError;
 
-      toast({ title: "Welcome to Mabawa Uplift!", description: `Your member number is ${memberNo}` });
+      toast({ title: "Application submitted", description: `Your registration is awaiting administrator approval. Member number: ${member.member_no}` });
       navigate("/membership-card");
-    } catch (err: any) {
-      toast({ title: "Registration failed", description: err.message, variant: "destructive" });
+    } catch {
+      toast({ title: "Registration not completed", description: "Please review your details and try again.", variant: "destructive" });
     }
     setLoading(false);
   };
@@ -129,7 +129,7 @@ const Register = () => {
             <img src={logo} alt="Mabawa Uplift Foundation" className="h-16 w-16 mx-auto mb-2 object-contain" />
             <CardTitle className="font-display text-2xl text-foreground">Member Registration</CardTitle>
             <CardDescription className="text-muted-foreground">
-              Fill in your details to become a Mabawa Uplift Foundation member
+              Submit your details for membership review by Mabawa Uplift Foundation
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -149,7 +149,7 @@ const Register = () => {
                     </div>
                   )}
                 </div>
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="hidden" />
                 <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                   <Upload className="h-4 w-4 mr-1" /> Upload Photo
                 </Button>
@@ -192,17 +192,10 @@ const Register = () => {
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     type="email"
+                    readOnly
+                    aria-readonly="true"
                     placeholder="you@example.com"
                     required
-                    className="bg-muted border-border text-foreground"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-foreground">Date Joined</Label>
-                  <Input
-                    value={form.date_joined}
-                    onChange={(e) => setForm({ ...form, date_joined: e.target.value })}
-                    type="date"
                     className="bg-muted border-border text-foreground"
                   />
                 </div>
@@ -227,7 +220,7 @@ const Register = () => {
               </div>
 
               <Button type="submit" disabled={loading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-semibold text-base py-6">
-                {loading ? "Registering..." : "Complete Registration"}
+                {loading ? "Submitting…" : "Submit for Review"}
               </Button>
             </form>
           </CardContent>

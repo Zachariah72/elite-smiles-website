@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, ArrowLeft } from "lucide-react";
 import logo from "@/assets/logo.png";
 import type { Tables } from "@/integrations/supabase/types";
@@ -9,7 +10,7 @@ import type { Tables } from "@/integrations/supabase/types";
 const Verify = () => {
   const { memberNo } = useParams();
   const navigate = useNavigate();
-  const [member, setMember] = useState<Pick<Tables<"members">, "full_name" | "member_no" | "membership_type" | "date_joined"> | null>(null);
+  const [member, setMember] = useState<{ member_no: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -39,12 +40,9 @@ const Verify = () => {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Home
-        </button>
+        <Button type="button" variant="link" onClick={() => navigate("/")} className="mb-6 h-auto px-0 text-muted-foreground">
+          <ArrowLeft className="mr-2 h-4 w-4" />Back to Home
+        </Button>
 
         <Card className="border-border bg-card text-center">
           <CardHeader>
@@ -57,25 +55,15 @@ const Verify = () => {
                 <XCircle className="h-16 w-16 mx-auto text-destructive" />
                 <p className="text-foreground font-semibold">Member Not Found</p>
                 <p className="text-muted-foreground text-sm">
-                  No member with number <span className="font-mono">{memberNo}</span> was found.
+                  This number is not currently verified: <span className="font-mono">{memberNo}</span>
                 </p>
               </div>
             ) : member ? (
               <div className="space-y-4">
                 <CheckCircle className="h-16 w-16 mx-auto text-accent" />
                 <p className="text-accent font-bold text-lg">Verified Member ✓</p>
-                <div className="text-left space-y-2 bg-muted rounded-lg p-4">
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <span className="text-muted-foreground">Name:</span>
-                    <span className="text-foreground font-medium">{member.full_name}</span>
-                    <span className="text-muted-foreground">Member No:</span>
-                    <span className="text-foreground font-medium">{member.member_no}</span>
-                    <span className="text-muted-foreground">Type:</span>
-                    <span className="text-foreground font-medium">{member.membership_type === "18+" ? "18+ Member" : "Junior Member"}</span>
-                    <span className="text-muted-foreground">Since:</span>
-                    <span className="text-foreground font-medium">{member.date_joined}</span>
-                  </div>
-                </div>
+                <p className="text-sm text-muted-foreground">Approved membership number</p>
+                <p className="rounded-md bg-muted px-4 py-3 font-mono font-semibold text-foreground">{member.member_no}</p>
               </div>
             ) : null}
           </CardContent>

@@ -9,3 +9,6 @@
 
 - Reuse the platform content and engagement modules inside existing pages and admin, because the membership system must remain intact.
 - Resolve asset pointers through the hosted preview only on localhost, because the local development server does not serve the platform CDN route.
+- Keep user-editable account fields in owner-scoped `public.profiles` rows and authorization in `public.user_roles`, because profile data must never grant privileges.
+- Keep membership approval, number assignment and public verification server-enforced; issue cards only after admin approval, because registrations must not self-certify membership.
+- Keep member photos private and serve them only through owner- or admin-authorized downloads, because membership photos are personal data.

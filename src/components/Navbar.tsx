@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUpRight, CreditCard, Heart, LogIn, LogOut, Menu, X } from "lucide-react";
+import { ArrowUpRight, CreditCard, Heart, LogIn, LogOut, Menu, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,6 +69,9 @@ const Navbar = () => {
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           {user ? (
             <>
+              <Button asChild size="icon" variant="ghost" aria-label="My account" title="My account">
+                <Link to="/account"><UserRound className="h-4 w-4" /></Link>
+              </Button>
               <Button size="sm" variant="outline" onClick={() => navigate("/membership-card")}>
                 <CreditCard className="mr-2 h-4 w-4" />My Card
               </Button>
@@ -103,7 +106,7 @@ const Navbar = () => {
       {open && (
         <div id="mobile-navigation" className="absolute inset-x-0 top-full max-h-[calc(100svh-4.5rem)] overflow-y-auto border-b border-border bg-background px-4 pb-5 shadow-card xl:hidden">
           <div className="container mx-auto grid gap-1 pt-2">
-            {[...primaryLinks, ...additionalLinks].map((link) => (
+            {[...primaryLinks, ...additionalLinks, ...(user ? [{ label: "My Account", to: "/account" }] : [])].map((link) => (
               <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => `border-b border-border/70 py-3 text-sm font-semibold ${isActive ? "text-primary" : "text-foreground"}`}>
                 {link.label}
               </NavLink>

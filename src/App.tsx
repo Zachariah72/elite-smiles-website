@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import Account from "./pages/Account";
+import ResetPassword from "./pages/ResetPassword";
 import Register from "./pages/Register";
 import MembershipCardPage from "./pages/MembershipCardPage";
 import Verify from "./pages/Verify";
@@ -42,6 +44,8 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/account" element={<Account />} />
             <Route path="/register" element={<Register />} />
             <Route path="/membership-card" element={<MembershipCardPage />} />
             <Route path="/verify/:memberNo" element={<Verify />} />

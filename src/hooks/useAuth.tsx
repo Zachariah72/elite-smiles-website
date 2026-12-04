@@ -1,14 +1,19 @@
 import { useState, useEffect, createContext, useContext } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+
+type ManagedProvider = "google" | "microsoft" | "lovable";
 
 interface AuthContextType {
   session: Session | null;
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
-  signUp: (email: string, password: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, displayName: string) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signInWithProvider: (provider: ManagedProvider) => Promise<{ error: any; redirected?: boolean }>;
+  requestPasswordReset: (email: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -48,11 +53,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setIsAdmin(!!data);
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, displayName: string) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: {
+        data: { display_name: displayName.trim() },
+        emailRedirectTo: window.location.origin,
+      },
     });
     return { error };
   };
@@ -62,12 +70,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return { error };
   };
 
+  const signInWithProvider = async (provider: ManagedProvider) => {
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: `${window.location.origin}/auth`,
+    });
+    return { error: result.error ?? null, redirected: result.redirected ?? false };
+  };
+
+  const requestPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    return { error };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, loading, isAdmin, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ session, user, loading, isAdmin, signUp, signIn, signInWithProvider, requestPasswordReset, signOut }}>
       {children}
     </AuthContext.Provider>
   );

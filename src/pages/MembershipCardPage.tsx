@@ -1,13 +1,16 @@
 import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import MembershipCard from "@/components/MembershipCard";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Download, Printer } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import type { Tables } from "@/integrations/supabase/types";
+import { isMembershipApproved } from "@/features/membership/approval";
+import { loadMemberPhotoObjectUrl } from "@/features/membership/photo-storage";
 
 const MembershipCardPage = () => {
   const { user, loading: authLoading } = useAuth();
@@ -23,26 +26,42 @@ const MembershipCardPage = () => {
       return;
     }
     if (user) {
-      supabase
-        .from("members")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (!data) {
-            navigate("/register");
-          } else {
-            setMember(data);
-          }
+      let active = true;
+      let photoObjectUrl: string | null = null;
+      const loadMember = async () => {
+        const { data, error } = await supabase.from("members").select("*").eq("user_id", user.id).maybeSingle();
+        if (!active) return;
+        if (error || !data) {
+          navigate("/register");
           setLoading(false);
-        });
+          return;
+        }
+        if (isMembershipApproved(data.approval_status)) {
+          photoObjectUrl = await loadMemberPhotoObjectUrl(data.photo_url, data.user_id);
+          if (!active) {
+            if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+            return;
+          }
+          setMember({ ...data, photo_url: photoObjectUrl });
+        } else {
+          setMember(data);
+        }
+        setLoading(false);
+      };
+      void loadMember();
+      return () => {
+        active = false;
+        if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+      };
     }
   }, [user, authLoading]);
 
   const downloadPNG = async () => {
-    if (!frontRef.current || !backRef.current) return;
-    for (const [ref, label] of [[frontRef, "front"], [backRef, "back"]] as const) {
-      const canvas = await html2canvas(ref.current!, { scale: 3, useCORS: true, backgroundColor: null });
+    const front = frontRef.current;
+    const back = backRef.current;
+    if (!front || !back) return;
+    for (const [element, label] of [[front, "front"], [back, "back"]] as const) {
+      const canvas = await html2canvas(element, { scale: 3, useCORS: true, backgroundColor: null });
       const link = document.createElement("a");
       link.download = `mabawa-card-${label}.png`;
       link.href = canvas.toDataURL("image/png");
@@ -51,14 +70,16 @@ const MembershipCardPage = () => {
   };
 
   const downloadPDF = async () => {
-    if (!frontRef.current || !backRef.current) return;
+    const front = frontRef.current;
+    const back = backRef.current;
+    if (!front || !back) return;
     const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [85.6, 54] });
 
-    const frontCanvas = await html2canvas(frontRef.current!, { scale: 3, useCORS: true, backgroundColor: null });
+    const frontCanvas = await html2canvas(front, { scale: 3, useCORS: true, backgroundColor: null });
     pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", 0, 0, 85.6, 54);
 
     pdf.addPage([85.6, 54], "landscape");
-    const backCanvas = await html2canvas(backRef.current!, { scale: 3, useCORS: true, backgroundColor: null });
+    const backCanvas = await html2canvas(back, { scale: 3, useCORS: true, backgroundColor: null });
     pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", 0, 0, 85.6, 54);
 
     pdf.save(`mabawa-card-${member?.member_no}.pdf`);
@@ -74,15 +95,31 @@ const MembershipCardPage = () => {
 
   if (!member) return null;
 
+  if (!isMembershipApproved(member.approval_status)) {
+    const pending = member.approval_status === "pending";
+    return (
+      <div className="min-h-screen bg-background px-4 py-12">
+        <div className="mx-auto w-full max-w-xl">
+          <Button type="button" variant="link" onClick={() => navigate("/")} className="mb-6 h-auto px-0 text-muted-foreground"><ArrowLeft className="mr-2 h-4 w-4" />Back to Home</Button>
+          <Card className="border-border bg-card">
+            <CardHeader><CardTitle className="font-display text-2xl">{pending ? "Membership under review" : "Membership not approved"}</CardTitle></CardHeader>
+            <CardContent className="space-y-5">
+              <p className="leading-relaxed text-muted-foreground">{pending ? "Your registration has been received. A membership card will be available after Mabawa approves your details." : "This registration has not been approved. Please contact Mabawa if you need help."}</p>
+              <p className="text-sm text-muted-foreground">Member number: <span className="font-mono font-semibold text-foreground">{member.member_no}</span></p>
+              <Button asChild variant="outline"><Link to="/account">Manage account</Link></Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background py-12 px-4">
       <div className="max-w-3xl mx-auto">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Home
-        </button>
+        <Button type="button" variant="link" onClick={() => navigate("/")} className="mb-6 h-auto px-0 text-muted-foreground">
+          <ArrowLeft className="mr-2 h-4 w-4" />Back to Home
+        </Button>
 
         <h1 className="font-display text-3xl text-foreground mb-2">Your Membership Card</h1>
         <p className="text-muted-foreground mb-8">Member No: <span className="text-primary font-semibold">{member.member_no}</span></p>
