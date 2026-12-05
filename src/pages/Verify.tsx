@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, ArrowLeft } from "lucide-react";
 import logo from "@/assets/logo.png";
-import type { Tables } from "@/integrations/supabase/types";
 
 const Verify = () => {
   const { memberNo } = useParams();

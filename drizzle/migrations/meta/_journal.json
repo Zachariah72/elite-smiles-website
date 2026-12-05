@@ -36,6 +36,13 @@
       "when": 1796193982351,
       "tag": "0004_secure_profiles_member_approval_and_public_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796472162549,
+      "tag": "0005_tighten_role_checks_and_form_validation",
+      "breakpoints": true
     }
   ]
 }

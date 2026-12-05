@@ -99,7 +99,7 @@ const Register = () => {
         photo_url: photoPath,
       }).select("member_no, approval_status").single();
 
-      if (insertError) throw insertError;
+      if (insertError || !member) throw insertError ?? new Error("Registration could not be saved");
 
       toast({ title: "Application submitted", description: `Your registration is awaiting administrator approval. Member number: ${member.member_no}` });
       navigate("/membership-card");

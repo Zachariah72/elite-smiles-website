@@ -37,7 +37,11 @@ const MembershipCardPage = () => {
           return;
         }
         if (isMembershipApproved(data.approval_status)) {
-          photoObjectUrl = await loadMemberPhotoObjectUrl(data.photo_url, data.user_id);
+          try {
+            photoObjectUrl = await loadMemberPhotoObjectUrl(data.photo_url, data.user_id);
+          } catch {
+            photoObjectUrl = null;
+          }
           if (!active) {
             if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
             return;
@@ -54,7 +58,7 @@ const MembershipCardPage = () => {
         if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
       };
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, navigate]);
 
   const downloadPNG = async () => {
     const front = frontRef.current;
