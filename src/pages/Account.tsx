@@ -35,11 +35,19 @@ const Account = () => {
 
     let active = true;
     const loadProfile = async () => {
-      const { data, error: loadError } = await supabase
-        .from("profiles")
-        .select("user_id, display_name, avatar_url")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      let data: Profile | null = null;
+      let loadError: { message: string } | null = null;
+      try {
+        const result = await supabase
+          .from("profiles")
+          .select("user_id, display_name, avatar_url")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        data = result.data;
+        loadError = result.error;
+      } catch {
+        loadError = { message: "Profile request failed" };
+      }
 
       if (!active) return;
       if (loadError) {
@@ -103,7 +111,10 @@ const Account = () => {
   if (authLoading || loading) {
     return <Layout><PageHeader eyebrow="My account" title="Your profile" /><Section title="Account details"><p className="text-muted-foreground">Loading your details…</p></Section></Layout>;
   }
-  if (!user || !profile) return null;
+  if (!user) return null;
+  if (!profile) {
+    return <Layout><PageHeader eyebrow="My account" title="Your profile" /><Section title="Account details"><p role="alert" className="text-sm text-destructive">{error || "Your profile is not available right now."}</p><Button type="button" className="mt-4" onClick={() => window.location.reload()}>Try again</Button></Section></Layout>;
+  }
 
   return (
     <Layout>

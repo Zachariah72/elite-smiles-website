@@ -92,6 +92,7 @@ const Register = () => {
       const { data: member, error: insertError } = await supabase.from("members").insert({
         user_id: user.id,
         full_name: form.full_name,
+        member_no: "",
         id_number: form.id_number,
         phone: form.phone,
         email: form.email,

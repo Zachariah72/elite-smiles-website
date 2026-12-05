@@ -55,35 +55,41 @@ const Auth = () => {
       return;
     }
     setLoading(true);
+    try {
+      const { error } = isLogin
+        ? await signIn(email.trim(), password)
+        : await signUp(email.trim(), password, displayName);
 
-    const { error } = isLogin
-      ? await signIn(email, password)
-      : await signUp(email, password, displayName);
-
-    if (error) {
-      toast({
-        title: isLogin ? "Sign-in not completed" : "Account not created",
-        description: isLogin ? "Check your email and password, then try again." : "Try again or sign in if you already have an account.",
-        variant: "destructive",
-      });
-    } else if (!isLogin) {
-      setFeedback("Check your email for a confirmation link. Your account will be ready after you confirm it.");
-    } else {
-      navigate("/membership-card");
+      if (error) {
+        toast({
+          title: isLogin ? "Sign-in not completed" : "Account not created",
+          description: isLogin ? "Check your email and password, then try again." : "Try again or sign in if you already have an account.",
+          variant: "destructive",
+        });
+      } else if (!isLogin) {
+        setFeedback("Check your email for a confirmation link. Your account will be ready after you confirm it.");
+      } else {
+        navigate("/membership-card");
+      }
+    } catch {
+      toast({ title: "Sign-in not completed", description: "Please try again in a moment.", variant: "destructive" });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleProvider = async (provider: "google" | "microsoft" | "lovable") => {
     setLoading(true);
-    const result = await signInWithProvider(provider);
-    if (result.error) {
+    try {
+      const result = await signInWithProvider(provider);
+      if (result.error) {
+        toast({ title: "Sign-in not completed", description: "Please try again or choose another sign-in method.", variant: "destructive" });
+      } else if (!result.redirected) {
+        navigate("/membership-card");
+      }
+    } catch {
       toast({ title: "Sign-in not completed", description: "Please try again or choose another sign-in method.", variant: "destructive" });
-      setLoading(false);
-      return;
-    }
-    if (!result.redirected) {
-      navigate("/membership-card");
+    } finally {
       setLoading(false);
     }
   };
@@ -94,13 +100,18 @@ const Auth = () => {
       return;
     }
     setLoading(true);
-    const { error } = await requestPasswordReset(email.trim());
-    if (error) {
+    try {
+      const { error } = await requestPasswordReset(email.trim());
+      if (error) {
+        toast({ title: "Request not completed", description: "If this email matches an account, recovery instructions will be sent. Please try again later.", variant: "destructive" });
+      } else {
+        setFeedback("If an account matches this email, recovery instructions will be sent.");
+      }
+    } catch {
       toast({ title: "Request not completed", description: "If this email matches an account, recovery instructions will be sent. Please try again later.", variant: "destructive" });
-    } else {
-      setFeedback("If an account matches this email, recovery instructions will be sent.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

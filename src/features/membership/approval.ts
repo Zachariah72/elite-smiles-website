@@ -1,4 +1,2 @@
-export type MembershipApprovalStatus = "pending" | "approved" | "rejected";
-
-export const isMembershipApproved = (status: MembershipApprovalStatus | null | undefined) =>
+export const isMembershipApproved = (status: string | null | undefined) =>
   status === "approved";
