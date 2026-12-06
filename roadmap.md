@@ -9,7 +9,8 @@
 - [ ] Apply the approval rule to membership registration, member cards, admin review and public verification
 - [ ] Fix the confirmed form-enumeration, member-data lookup, role-probing, self-issued membership and private-link findings
 - [ ] Review the newly uploaded site-structure brief and incorporate any confirmed additions without duplicating existing pages
-- [ ] Confirm which Board of Management positions are approved vacancies before publishing recruitment
+- [x] Confirm the five approved Board of Management vacancies and exclude Chairperson
+- [ ] Add the five approved Board of Management roles to Opportunities, excluding Chairperson
 
 - [x] Enable checks against known leaked passwords
 - [x] Route public applicant-document uploads through a server-validated uploader and remove direct public storage writes
