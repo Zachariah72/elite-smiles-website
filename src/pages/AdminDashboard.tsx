@@ -178,7 +178,7 @@ const AdminDashboard = () => {
         {/* Members Table */}
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle className="text-foreground">Members ({filtered.length})</CardTitle>
+            <CardTitle className="text-foreground">Members ({visibleMembers.length})</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
