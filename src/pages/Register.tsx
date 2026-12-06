@@ -138,11 +138,10 @@ const Register = () => {
               {/* Photo Upload */}
               <div className="flex flex-col items-center gap-3">
                 <div
-                  className="w-32 h-32 rounded-xl border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden cursor-pointer hover:border-primary transition-colors"
-                  onClick={() => fileInputRef.current?.click()}
+                  className="w-32 h-32 rounded-xl border-2 border-dashed border-border bg-muted flex items-center justify-center overflow-hidden"
                 >
                   {photoPreview ? (
-                    <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                    <img src={photoPreview} alt="Member photo preview" className="w-full h-full object-cover" />
                   ) : (
                     <div className="text-center text-muted-foreground">
                       <Camera className="h-8 w-8 mx-auto mb-1" />
@@ -150,7 +149,7 @@ const Register = () => {
                     </div>
                   )}
                 </div>
-                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="hidden" />
+                <input id="member-photo" ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="hidden" />
                 <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                   <Upload className="h-4 w-4 mr-1" /> Upload Photo
                 </Button>
@@ -158,8 +157,9 @@ const Register = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">Full Name *</Label>
+                  <Label htmlFor="full-name" className="text-foreground">Full Name *</Label>
                   <Input
+                    id="full-name"
                     value={form.full_name}
                     onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                     placeholder="John Doe"
@@ -168,8 +168,9 @@ const Register = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">ID Number *</Label>
+                  <Label htmlFor="id-number" className="text-foreground">ID Number *</Label>
                   <Input
+                    id="id-number"
                     value={form.id_number}
                     onChange={(e) => setForm({ ...form, id_number: e.target.value })}
                     placeholder="12345678"
@@ -178,8 +179,9 @@ const Register = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">Phone Number *</Label>
+                  <Label htmlFor="phone-number" className="text-foreground">Phone Number *</Label>
                   <Input
+                    id="phone-number"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="0724301244"
@@ -188,8 +190,9 @@ const Register = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">Email *</Label>
+                  <Label htmlFor="member-email" className="text-foreground">Email *</Label>
                   <Input
+                    id="member-email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     type="email"

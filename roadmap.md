@@ -8,6 +8,8 @@
 - [x] Confirm new registrations stay unverified until an admin approves them
 - [ ] Apply the approval rule to membership registration, member cards, admin review and public verification
 - [ ] Fix the confirmed form-enumeration, member-data lookup, role-probing, self-issued membership and private-link findings
+- [ ] Review the newly uploaded site-structure brief and incorporate any confirmed additions without duplicating existing pages
+- [ ] Confirm which Board of Management positions are approved vacancies before publishing recruitment
 
 - [x] Enable checks against known leaked passwords
 - [x] Route public applicant-document uploads through a server-validated uploader and remove direct public storage writes
